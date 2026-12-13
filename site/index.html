@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Traffic Tutor – Kerala Learner's Test Practice</title>
+<meta name="description" content="Practice Kerala RTO learner's licence test questions in Malayalam or English with Officer Kunjan.">
+<meta name="theme-color" content="#1f6feb">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚦</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Chettan+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="road-bg" aria-hidden="true"></div>
+
+<header class="topbar">
+  <button class="brand" id="homeBtn" aria-label="Home">🚦 <span>Traffic Tutor</span></button>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Language">
+      <button data-lang="ml" class="seg-btn">മലയാളം</button>
+      <button data-lang="en" class="seg-btn">English</button>
+    </div>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button>
+  </div>
+</header>
+
+<main id="app">
+  <!-- Officer Kunjan: original elephant traffic-cop character -->
+  <div class="cop-wrap" id="cop" data-mood="idle">
+    <svg class="cop" viewBox="0 0 200 200" aria-hidden="true">
+      <g class="cop-body">
+        <!-- ears -->
+        <ellipse class="ear ear-l" cx="42" cy="104" rx="36" ry="44" />
+        <ellipse class="ear-in ear-l" cx="46" cy="106" rx="24" ry="31" />
+        <ellipse class="ear ear-r" cx="158" cy="104" rx="36" ry="44" />
+        <ellipse class="ear-in ear-r" cx="154" cy="106" rx="24" ry="31" />
+        <!-- head -->
+        <ellipse class="skin" cx="100" cy="108" rx="56" ry="54" />
+        <!-- cheeks -->
+        <ellipse class="cheek" cx="66" cy="128" rx="10" ry="6" />
+        <ellipse class="cheek" cx="134" cy="128" rx="10" ry="6" />
+        <!-- trunk -->
+        <path class="trunk skin-stroke" d="M100 120 C 100 150, 92 168, 108 178 C 116 183, 124 176, 120 170" fill="none" stroke-width="18" stroke-linecap="round"/>
+        <!-- whistle -->
+        <g class="whistle">
+          <rect x="118" y="160" width="20" height="10" rx="4" />
+          <circle cx="140" cy="165" r="7" />
+        </g>
+        <!-- eyes -->
+        <g class="eyes">
+          <g class="eye"><ellipse cx="78" cy="102" rx="9" ry="11" fill="#fff"/><circle class="pupil" cx="79" cy="104" r="5.5"/><circle cx="81" cy="101" r="1.8" fill="#fff"/></g>
+          <g class="eye"><ellipse cx="122" cy="102" rx="9" ry="11" fill="#fff"/><circle class="pupil" cx="121" cy="104" r="5.5"/><circle cx="123" cy="101" r="1.8" fill="#fff"/></g>
+        </g>
+        <!-- brows per mood -->
+        <g class="brows brows-idle"><path d="M68 86 q10 -6 20 0"/><path d="M112 86 q10 -6 20 0"/></g>
+        <g class="brows brows-happy"><path d="M68 84 q10 -9 20 0"/><path d="M112 84 q10 -9 20 0"/></g>
+        <g class="brows brows-mad"><path d="M66 80 l24 10"/><path d="M134 80 l-24 10"/></g>
+        <g class="brows brows-sad"><path d="M68 90 l20 -6"/><path d="M132 90 l-20 -6"/></g>
+        <g class="brows brows-calm"><path d="M68 88 q10 -3 20 0"/><path d="M112 88 q10 -3 20 0"/></g>
+        <!-- mouths per mood (beside trunk) -->
+        <path class="mouth mouth-idle" d="M82 136 q6 5 12 2"/>
+        <path class="mouth mouth-happy" d="M78 133 q10 14 20 2" />
+        <path class="mouth mouth-mad" d="M80 140 q8 -7 16 0"/>
+        <path class="mouth mouth-sad" d="M80 141 q8 -6 16 0"/>
+        <path class="mouth mouth-calm" d="M80 136 q8 6 16 0"/>
+        <!-- cap -->
+        <g class="cap">
+          <path class="cap-top" d="M50 66 C 52 34, 148 34, 150 66 Z" />
+          <rect class="cap-band" x="48" y="62" width="104" height="12" rx="4" />
+          <path class="cap-visor" d="M54 74 Q100 92 146 74 L146 78 Q100 98 54 78 Z" />
+          <circle class="badge" cx="100" cy="52" r="9" />
+          <text x="100" y="56" text-anchor="middle" class="badge-t">★</text>
+        </g>
+        <!-- steam for mad -->
+        <g class="steam">
+          <path d="M30 50 q-8 -10 0 -20 q8 -10 0 -20"/>
+          <path d="M170 50 q8 -10 0 -20 q-8 -10 0 -20"/>
+        </g>
+        <!-- sweat/tear for sad -->
+        <path class="tear" d="M134 112 q5 8 0 12 q-5 -4 0 -12z"/>
+      </g>
+    </svg>
+    <div class="bubble" id="bubble" role="status" aria-live="polite"></div>
+  </div>
+
+  <section id="screen" class="screen"></section>
+</main>
+
+<div id="confetti" aria-hidden="true"></div>
+<script src="app.js"></script>
+</body>
+</html>
