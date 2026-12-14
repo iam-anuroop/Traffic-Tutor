@@ -49,6 +49,18 @@
       res: (c, t) => `${t}-ൽ ${c} ശരി`,
       resGreat: 'ഗംഭീരം! നിങ്ങൾ തയ്യാറാണ്! 🏆', resOk: 'നന്നായി! കുറച്ചുകൂടി പരിശീലിക്കാം 👍', resLow: 'സാരമില്ല, തെറ്റിയവ ഞാൻ വീണ്ടും ചോദിക്കും 💪',
       homeTalk: n => `${n}, നമുക്ക് പഠനം തുടരാം! 🚦`,
+      test: 'മോക്ക് ടെസ്റ്റ് എഴുതുക 📝', testTitle: 'മോക്ക് ടെസ്റ്റ്',
+      testPick: 'എത്ര ചോദ്യങ്ങൾ വേണം?',
+      testWarn: '⚠️ ടെസ്റ്റ് തുടങ്ങിയാൽ പൂർത്തിയാക്കണം. ഇടയ്ക്ക് പുറത്തുപോയാൽ ആദ്യം മുതൽ വീണ്ടും എഴുതേണ്ടിവരും. ഫലം എവിടെയും സേവ് ചെയ്യില്ല.',
+      testIntro: 'ഓരോ ടെസ്റ്റിലും പുതിയ ചോദ്യങ്ങൾ! ടെസ്റ്റിനിടയിൽ ശരി/തെറ്റ് കാണിക്കില്ല 🤫',
+      testScale: g => `ജയം ${g[0]}+ · നല്ലത് ${g[1]}+ · മികച്ചത് ${g[2]}+`,
+      testGo: 'ആരംഭിക്കുക', testCancel: 'തിരികെ',
+      testAsk: ['ശ്രദ്ധിച്ച് എഴുതൂ 📝', 'സമയമെടുത്ത് ആലോചിക്കൂ 🧠', 'നിങ്ങൾക്ക് കഴിയും! 💪'],
+      testExitQ: 'ടെസ്റ്റ് ഉപേക്ഷിക്കണോ? ഇതുവരെയുള്ളതെല്ലാം നഷ്ടപ്പെടും, വീണ്ടും ആദ്യം മുതൽ തുടങ്ങേണ്ടിവരും.',
+      testResult: 'ടെസ്റ്റ് ഫലം',
+      gExc: 'മികച്ചത്! 🏆', gGood: 'നല്ലത്! 👍', gPass: 'ജയിച്ചു ✅', gFail: 'ജയിക്കാനായില്ല ❌',
+      sayExc: 'ഗംഭീരം! നിങ്ങൾ റോഡിന് തയ്യാറാണ്! 🏆', sayGood: 'നല്ല പ്രകടനം! 👍', sayPass: 'ജയിച്ചു! കുറച്ചുകൂടി പരിശീലിച്ചാൽ മികച്ചതാക്കാം ✅', sayFail: 'സാരമില്ല, കുറച്ചുകൂടി പരിശീലിച്ച് വീണ്ടും ശ്രമിക്കൂ 💪',
+      wrongList: 'തെറ്റിയ ചോദ്യങ്ങൾ', yourAns: 'നിങ്ങളുടെ ഉത്തരം', rightAns: 'ശരിയുത്തരം', retake: 'പുതിയ ടെസ്റ്റ് 🔄',
     },
     en: {
       hello: "Hello! I'm Officer Kunjan 🐘 Let's get you ready for the learner's test!",
@@ -79,6 +91,18 @@
       res: (c, t) => `${c} of ${t} correct`,
       resGreat: "Brilliant! You're road-ready! 🏆", resOk: 'Good job! A little more practice 👍', resLow: "No worries, I'll ask the missed ones again 💪",
       homeTalk: n => `${n}, let's keep learning! 🚦`,
+      test: 'Take a mock test 📝', testTitle: 'Mock test',
+      testPick: 'How many questions?',
+      testWarn: "⚠️ Once the test starts you must finish it. If you leave midway, you'll have to start again from the beginning. Results are not saved anywhere.",
+      testIntro: "New questions every test! Right/wrong isn't shown until the end 🤫",
+      testScale: g => `Pass ${g[0]}+ · Good ${g[1]}+ · Excellent ${g[2]}+`,
+      testGo: 'Start', testCancel: 'Back',
+      testAsk: ['Answer carefully 📝', 'Take your time 🧠', 'You can do it! 💪'],
+      testExitQ: "Quit the test? Your answers will be lost and you'll have to start again from the beginning.",
+      testResult: 'Test result',
+      gExc: 'Excellent! 🏆', gGood: 'Good! 👍', gPass: 'Passed ✅', gFail: 'Not passed ❌',
+      sayExc: "Brilliant! You're road-ready! 🏆", sayGood: 'Great work! 👍', sayPass: 'You passed! A bit more practice to ace it ✅', sayFail: 'No worries, practise a bit more and try again 💪',
+      wrongList: 'Wrong answers', yourAns: 'Your answer', rightAns: 'Correct answer', retake: 'New test 🔄',
     },
   };
   const t = k => T[S.l][k];
@@ -134,7 +158,10 @@
   document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
     S.l = b.dataset.lang; save(); applyLang(); if (lastLine) bubble.textContent = lastLine(); view && view(true);
   });
-  $('#homeBtn').onclick = () => home();
+  $('#homeBtn').onclick = () => { if (inTest() && !confirm(t('testExitQ'))) return; home(); };
+  const inTest = () => run && run.mode === 'test' && view === renderQ;
+  // leaving/reloading mid-test loses it (nothing is stored), so warn first
+  addEventListener('beforeunload', e => { if (inTest()) { e.preventDefault(); e.returnValue = ''; } });
 
   /* ---------- data ---------- */
   let Q = [], byId = {}, seq = [], nLevels = 0;
@@ -195,6 +222,7 @@
         </div>
         ${finished ? `<p class="big">${t('allDone')}</p>` :
           `<button class="btn block" id="cont">${t('continue')(S.lv + 1)}</button>`}
+        <button class="btn block test-btn" id="testBtn">${t('test')}</button>
         <div class="row" style="margin-top:10px">
           <button class="btn ghost" id="rev" ${S.w.length ? '' : 'disabled'}>${t('review')(S.w.length)}</button>
         </div>
@@ -212,6 +240,7 @@
       </div>`;
     if (!finished) $('#cont').onclick = () => startLevel();
     $('#rev').onclick = () => S.w.length && startReview();
+    $('#testBtn').onclick = () => testSetup();
     $('#ren').onclick = () => welcome();
     $('#reset').onclick = () => {
       if (!confirm(t('resetQ'))) return;
@@ -246,6 +275,88 @@
     ask();
   }
 
+  /* ---------- mock test (kept in memory only; never saved) ---------- */
+  const TEST_SIZES = [20, 30, 50, 100];
+  // pass / good / excellent = 60% / 75% / 90% (20 → 12 / 15 / 18)
+  const grades = n => [.6, .75, .9].map(p => Math.ceil(n * p));
+
+  function testSetup() {
+    view = testSetup;
+    say(line('testIntro'), 'think');
+    screen.innerHTML = `
+      <div class="card">
+        <h2>${t('testTitle')}</h2>
+        <p><b>${t('testPick')}</b></p>
+        <div class="sizes">${TEST_SIZES.map(n =>
+          `<button class="size" data-n="${n}"><b>${n}</b><span>${t('testScale')(grades(n))}</span></button>`).join('')}</div>
+        <p class="warn">${t('testWarn')}</p>
+        <button class="btn ghost" id="tBack">${t('testCancel')}</button>
+      </div>`;
+    screen.querySelectorAll('.size').forEach(b => b.onclick = () => startTest(+b.dataset.n));
+    $('#tBack').onclick = () => home();
+  }
+
+  function startTest(n) {
+    // easy : medium : hard = 5 : 3 : 2
+    const want = { 1: Math.round(n * .5), 2: Math.round(n * .3) };
+    want[3] = n - want[1] - want[2];
+    const ids = [];
+    [1, 2, 3].forEach(d => {
+      const pool = Q.filter(q => q.d === d).map(q => q.n);
+      ids.push(...shuffledOrder(pool.length).slice(0, want[d]).map(k => pool[k]));
+    });
+    const items = shuffledOrder(ids.length).map(k => ({ id: ids[k], retry: false }));
+    run = { mode: 'test', items, i: 0, c: 0, answers: [] };
+    ask();
+  }
+
+  function testNext() {
+    const { q, picked } = run.cur;
+    run.answers.push({ id: q.n, picked });
+    if (picked === q.a) run.c++;
+    run.i++;
+    if (run.i < run.items.length) return ask();
+    showTestResult();
+  }
+
+  function showTestResult() {
+    const total = run.items.length, c = run.c, g = grades(total);
+    const lvl = c >= g[2] ? 'Exc' : c >= g[1] ? 'Good' : c >= g[0] ? 'Pass' : 'Fail';
+    const wrong = run.answers.filter(a => a.picked !== byId[a.id].a);
+    const optHtml = (q, oi) => q.oi ? `<img src="img/${q.oi[oi]}" alt="">` : esc((q[S.l] || q.ml).o[oi]);
+    const render = () => {
+      view = render;
+      screen.innerHTML = `
+        <div class="card" style="text-align:center">
+          <h2>${t('testResult')}</h2>
+          <p class="grade g${lvl}">${t('g' + lvl)}</p>
+          <p class="big">${T[S.l].res(c, total)}</p>
+          <p class="muted">${t('testScale')(g)}</p>
+          <div class="row" style="justify-content:center;margin-top:10px">
+            <button class="btn" id="again">${t('retake')}</button>
+            <button class="btn ghost" id="hm">${t('home')}</button>
+          </div>
+        </div>
+        ${wrong.length ? `<div class="card" style="margin-top:14px">
+          <h3>${t('wrongList')} (${wrong.length})</h3>
+          ${wrong.map(a => { const q = byId[a.id], L = q[S.l] || q.ml; return `
+            <div class="wrong">
+              <div class="qtext">${esc(L.q)}</div>
+              ${q.img ? `<div class="qimg"><img src="img/${q.img}" alt=""></div>` : ''}
+              <div class="ans bad"><small>${t('yourAns')}</small>${optHtml(q, a.picked)}</div>
+              <div class="ans ok"><small>${t('rightAns')}</small>${optHtml(q, q.a)}</div>
+              <div class="qnum">#${q.n}</div>
+            </div>`; }).join('')}
+        </div>` : ''}`;
+      $('#again').onclick = testSetup;
+      $('#hm').onclick = () => home();
+    };
+    say(line('say' + lvl), lvl === 'Fail' ? 'calm' : 'happy');
+    if (lvl !== 'Fail') confetti();
+    render();
+    scrollTo({ top: 0 });
+  }
+
   function shuffledOrder(n) {
     const a = [...Array(n).keys()];
     for (let k = n - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; }
@@ -257,7 +368,7 @@
     const q = byId[it.id];
     const nOpts = (q.oi || q.ml.o).length;
     run.cur = { item: it, q, order: it.retry ? shuffledOrder(nOpts) : [...Array(nOpts).keys()], picked: null };
-    say(it.retry ? line('askRetry') : line('ask'), 'think');
+    say(run.mode === 'test' ? line('testAsk') : it.retry ? line('askRetry') : line('ask'), 'think');
     view = renderQ;
     renderQ();
   }
@@ -267,23 +378,25 @@
     const L = q[S.l] || q.ml;
     const total = run.items.length;
     const pics = !!q.oi;
-    const head = run.mode === 'level' ? `${t('level')} ${run.lv + 1}` : run.mode === 'practice' ? `${t('level')} ${run.lv + 1} · ${t('practice')}` : t('review')(S.w.length);
+    const test = run.mode === 'test';
+    const head = test ? t('testTitle') : run.mode === 'level' ? `${t('level')} ${run.lv + 1}` : run.mode === 'practice' ? `${t('level')} ${run.lv + 1} · ${t('practice')}` : t('review')(S.w.length);
     const opts = order.map((oi, pos) => {
       let cls = 'opt' + (pics ? ' pic' : '');
-      if (picked !== null) {
+      if (test) { if (oi === picked) cls += ' sel'; }
+      else if (picked !== null) {
         if (oi === q.a) cls += ' ok';
         else if (oi === picked) cls += ' bad';
         else cls += ' dim';
       }
       const body = pics ? `<img src="img/${q.oi[oi]}" alt="${String.fromCharCode(65 + pos)}">` : `<span>${esc(L.o[oi])}</span>`;
-      return `<button class="${cls}" data-o="${oi}" ${picked !== null ? 'disabled' : ''}><span class="key">${String.fromCharCode(65 + pos)}</span>${body}</button>`;
+      return `<button class="${cls}" data-o="${oi}" ${picked !== null && !test ? 'disabled' : ''}><span class="key">${String.fromCharCode(65 + pos)}</span>${body}</button>`;
     }).join('');
     const last = run.i + 1 >= total;
     screen.innerHTML = `
-      <div class="card">
+      <div class="card${test && picked !== null ? ' still' : ''}">
         <div class="qhead">
           <span><b>${head}</b> · ${run.i + 1}${t('of')}${total}</span>
-          <span>${item.retry ? `<span class="chip retry">↻ ${t('retry')}</span> ` : ''}<span class="chip d${q.d}">${diffName(q.d)}</span></span>
+          ${test ? '' : `<span>${item.retry ? `<span class="chip retry">↻ ${t('retry')}</span> ` : ''}<span class="chip d${q.d}">${diffName(q.d)}</span></span>`}
         </div>
         <div class="progress"><i style="width:${(run.i + (picked !== null ? 1 : 0)) / total * 100}%"></i></div>
         <div class="qtext">${esc(L.q)}</div>
@@ -295,11 +408,12 @@
       </div>`;
     screen.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.o));
     const nb = $('#nextBtn');
-    if (nb) { nb.onclick = next; nb.focus({ preventScroll: true }); }
+    if (nb) { nb.onclick = test ? testNext : next; nb.focus({ preventScroll: true }); }
   }
 
   function answer(oi) {
     const cur = run.cur;
+    if (run.mode === 'test') { cur.picked = oi; return renderQ(); }   // can change until "Next"; no feedback
     if (cur.picked !== null) return;
     cur.picked = oi;
     const { q, item } = cur;
@@ -360,7 +474,7 @@
   document.addEventListener('keydown', e => {
     if (!run || view !== renderQ || e.target.tagName === 'INPUT') return;
     const k = e.key.toUpperCase();
-    if (run.cur.picked === null && /^[1-5A-E]$/.test(k)) {
+    if ((run.cur.picked === null || run.mode === 'test') && /^[1-5A-E]$/.test(k)) {
       const pos = /\d/.test(k) ? +k - 1 : k.charCodeAt(0) - 65;
       const oi = run.cur.order[pos];
       if (oi !== undefined) answer(oi);
